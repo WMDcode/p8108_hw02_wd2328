@@ -1,0 +1,171 @@
+---
+title: "Homework 2"
+subtitle: "P8108 Survival Analysis"
+author: "William Donovan"
+output: pdf_document
+---
+
+```{r message=FALSE, warning=FALSE, echo=FALSE}
+library(tidyverse)
+library(survival)
+library(survminer)
+library(ggsurvfit)
+library(survMisc)
+```
+
+# Question 1
+
+```{r message=FALSE, warning=FALSE}
+MIstudy_df = read_csv("data/MIstudy.csv")
+```
+
+a. Kaplan-Meier survival curves for $\text{BMI} \geq 25$ vs $\text{BMI} < 25$
+
+    ```{r echo=FALSE, message=FALSE, warning=FALSE}
+    survfit(Surv(dthtime, dthstat) ~ obese_ovwt, data = MIstudy_df) |>
+      ggsurvplot(
+        legend.title = "Weight group",
+        legend.labs = c("Not Overweight/Obese", "Overweight/Obese"),
+        xlab = "Time (months)",
+        ylab = "Survival probability",
+        title = "Survival by Obesity Status",
+        ggtheme = theme_bw())
+    ```
+  
+   Of the 500 patients in the study `r 100*sum(MIstudy_df$obese_ovwt)/nrow(MIstudy_df)`% are overweight or obese. 
+   
+   Censoring seems to be grouped in three time periods. This correlates to the three cohorts (1997, 1999, and 2001) included in the study.
+   
+b. CMH Log-rank and Wilcoxon Tests
+
+    ```{r}
+    # CMH Log-rank test
+    logrank_result = survdiff(Surv(dthtime, dthstat) ~ obese_ovwt, data = MIstudy_df)
+    
+    # Wilcoxon test
+    wilcoxon_result = survdiff(Surv(dthtime, dthstat) ~ obese_ovwt, data = MIstudy_df, rho = 1)
+    
+    tibble(
+      "Test" = c("Log-rank", "Wilcoxon"),
+      "Chisq" = c(logrank_result$chisq, wilcoxon_result$chisq)) |>
+      knitr::kable()
+    ```
+    
+   The `survdiff()` function in R uses the CMH log-rank test approach. Since there are no tied death times, the CMH and linear rank log-rank test approaches would yield identical results.
+    
+   The Wilcoxon test had a higher $\chi^2$ statistic. This makes sense looking at the plot above because the deviation of the two curves seems to happen early on, and the Wilcoxon test is more sensitive to early differences between survival.
+
+c. Fleming-Harrington test statistics
+    i. With $p=0$ and $q=0$ (Non-weighted test)
+    ii. With $p=1$ and $q=0$ (Early-weighted test)
+    iii. With $p=1$ and $q=1$ (Early/Late-weighted test)
+    
+    ```{r}
+    ten_fit = ten(Surv(dthtime, dthstat) ~ obese_ovwt, data = MIstudy_df)
+    ```
+    
+    ```{r results = 'hide'}
+    comp(ten_fit, p = c(0, 1, 1), q = c(0, 0, 1))
+    lrt_mat = tibble(attr(ten_fit, "lrt"))
+    ```
+    
+    ```{r}
+    tibble(
+      p = c(0, 1, 1),
+      q = c(0, 0, 1),
+      Chisq = c(lrt_mat$chiSq[6],
+                lrt_mat$chiSq[7],
+                lrt_mat$chiSq[8])) |>
+      knitr::kable()
+    
+    ```
+
+   An FH test with $p=0$ and $q=0$ is essentially a log-rank test, and an FH test with $p=1$ and $q=0$ is similar to the Wilcoxon test. The $\chi^2$ statistics obtained in the Fleming-Harrington tests match very closely with the $\chi^2$ statistics obtained in (b). Fleming-Harrington tests are more powerful than the log-rank test when the weighting used in the FH test emphasizes the time periods where the survival curves differ. For example, if the curves deviate early, an early-weighted test ($p=1$ and $q=0$) will yield greater power. whereas if the curves deviate later, a late-weighted test ($p=0$ and $q=1$) will be more powerful.
+    
+d. Chi-square test on 2 x 2 table
+
+    ```{r}
+    # Creating 2x2 table
+    two_by_two = table(MIstudy_df$obese_ovwt, MIstudy_df$dthstat)
+    two_by_two
+    
+    # Chi-squared test
+    chisq.test(two_by_two)
+    ```
+
+   A Chi-squared test on a 2 x 2 table yields a $\chi^2$ statistic of 37.967, which is lower than any of the other tests we performed (Log-rank, Wilcoxon, and Fleming-Harrington). This means the other tests had higher power. Since the Chi-squared proportion test does not take time-to-event information or censoring into consideration, the comparison is not as thorough. In this case, the conclusion is the same as the other tests. Low p-values indicate there is a statistically significant difference between the two groups. However, with time-to-event data, a survival test which takes that into account will generally be more powerful.
+   
+# Question 2
+
+a. Univariate Cox Proportional Hazards Model
+
+    ```{r}
+    # Univariate Cox model using exact partial likelihood
+    cox_model = coxph(Surv(dthtime, dthstat) ~ obese_ovwt, data = MIstudy_df, ties = "exact")
+    cox_result = summary(cox_model)
+    
+    tibble(
+      Test = c("Wald", "Score", "Likelihood Ratio"),
+      Chisq = c(cox_result$waldtest[1],
+                cox_result$sctest[1],
+                cox_result$logtest[1])) |>
+      knitr::kable()
+    ```
+
+   It's important to note the Score Test results in the same $\chi^2$ statistic as the Log-rank test. This is because when there is only one binary covariate, the Score test is equal to the Log-rank test. For a multivariate CoxPH model, these tests would differ.
+
+b. Multivariate Cox Proportional Hazards Model (Adjusting for Age, Gender, and Systolic Blood Pressure)
+
+    ```{r}
+    # Unadjusted Cox model (Univariate)
+    unadjusted_model = coxph(Surv(dthtime, dthstat) ~ obese_ovwt, data = MIstudy_df, ties = "exact")
+    summary(unadjusted_model)
+    
+    # Adjusted Cox model (Multivariate)
+    adjusted_model = coxph(Surv(dthtime, dthstat) ~ obese_ovwt + age + gender + sysbp + mitype, data = MIstudy_df, ties = "exact")
+    summary(adjusted_model)
+    ```
+    
+   The hazard ratio is shown in the output under `exp(coef)`. This is because the hazard ratio is equal to the exponential of the coefficient $\beta$:
+   $$
+   \frac{\lambda(t)}{\lambda_0(t)} = e^{\beta}
+   $$
+   
+   In the unadjusted model, the hazard ratio is 0.4223 (95% CI: 0.3222-0.5535). This means the hazard of death for individuals after MI is about 58% lower for the obese/overweight group in comparison to the non-obese/overweight group.
+   
+   After adjusting for other covariates (age, gender, and systolic blood pressure), the hazard ratio is 0.6383 (95% CI: 0.4789-0.8507), meaning the hazard of death for individuals after MI is about 32% lower for the obese/overweight group in comparison to the non-obese/overweight group when adjusting for the other covariates.
+   
+   Since the hazard ratio increased (0.42 to 0.64) with the adjusted model, we can see that the protective effect of being overweight/obese weakened but is still significant $(p=0.002)$. This means that some of the association found in the unadjusted model was confounded by other covariates, most significantly by age.
+   
+c. Comparing different models
+
+  i. Test for `obese_ovwt` from Cox PH model, stratified by gender
+  
+    ```{r}
+    strat_cox = coxph(Surv(dthtime, dthstat) ~ obese_ovwt + strata(gender), data = MIstudy_df, ties = "exact")
+    strat_cox_result = summary(strat_cox)
+    ```
+  
+  ii. Test for `obese_ovwt` from Cox PH model, controlling for gender
+  
+    ```{r}
+    control_cox = coxph(Surv(dthtime, dthstat) ~ obese_ovwt + gender, data = MIstudy_df, ties = "exact")
+    control_cox_result = summary(control_cox)
+    ```
+    
+  iii. Logrank test for `obese_ovwt`, stratified by gender
+
+    ```{r}
+    strat_log = survdiff(Surv(dthtime, dthstat) ~ obese_ovwt + strata(gender), data = MIstudy_df)
+    ```
+
+```{r}
+tibble(
+      "Test" = c("Stratafied Cox Score", "Controlled Cox Score", "Stratafied Log-Rank"),
+      "Chisq" = c(strat_cox_result$sctest[1],
+                  control_cox_result$sctest[1],
+                  strat_log$chisq)) |>
+      knitr::kable()
+```
+  
+  
