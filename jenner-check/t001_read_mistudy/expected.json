@@ -1,0 +1,13 @@
+{
+  "_captured_at": "2026-07-16T07:15:00Z",
+  "_captured_run_id": "r_07472034f0be447bb6da351edd1824dc",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Wrote MIstudy (20 rows, 22 columns).",
+    "NOTE: PROC CONTENTS completed: 20 observations, 22 variables",
+    "NOTE: PROC MEANS statement used."
+  ],
+  "log_does_not_contain": ["ERROR:", "[JENNER-ERROR"],
+  "diagnostics": {"parse_warnings": [], "runtime_warnings": []}
+}
