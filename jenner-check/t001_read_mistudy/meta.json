@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_read_mistudy",
+  "source_file": "data/read_MIstudy-1.sas",
+  "source_blob_sha": "d157fad72392ebd443a113f07d2f3ad7f749f333",
+  "source_commit": "319141f8c19e0b9bfec362e64a8eee69bf24f689",
+  "notes": "Reads the fixed-column WHAS (Worcester Heart Attack Study) layout via labeled INPUT, then PROC CONTENTS + PROC MEANS on age/hr/sysbp/diasbp/bmi/chf/obese/overweight/obese_ovwt -- all unchanged from the source. Only edit: the external 'MIstudy.dat' infile was replaced with an inline DATALINES block of 20 rows sampled from data/MIstudy.csv (same 500-patient study, same column values, formatted to the script's own @col f3./f7.4/f8.4 layout) so the bundle carries no external file dependency, matching what run_jenner.sh actually uploads (source text only)."
+}

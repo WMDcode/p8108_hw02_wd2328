@@ -1,0 +1,56 @@
+               Contents of Worcester Heart Attack Study dataset
+
+
+PROC CONTENTS
+-------------------------------------------------------------------------------
+
+Data Set Name: MIstudy
+Observations:  20
+Variables:     22
+
+Variables (in alphabetical order):
+
+  #  Variable    Type    Len  Format  Label
+---  ----------  ----  -----  ------  ----------------------------------------
+  1  afib         Num      8          Atrial fibrillation
+  2  age          Num      8          Patient age (yrs)
+  3  av3          Num      8          Complete heart block
+  4  bmi          Num      8          BMI (kg/m^2)
+  5  chf          Num      8          Congestive heart failure
+  6  cvd          Num      8          History of cardiovascular disease
+  7  diasbp       Num      8          Diastolic BP
+  8  dstat        Num      8          Hospital discharge status (0=alive,1=dead)
+  9  dthstat      Num      8          Vital status (0=alive, 1=dead)
+ 10  dthtime      Num      8          Time to death or follow-up (months)
+ 11  gender       Num      8          Sex (0=male, 1=female)
+ 12  hr           Num      8          Heart rate
+ 13  id           Num      8          ID #
+ 14  los          Num      8          Length of hospital stay (days)
+ 15  miord        Num      8          MI order (0=first,1=recurrent)
+ 16  mitype       Num      8          MI Type (0=non Q-wave, Q-wave)
+ 17  obese        Num      8          Obese (BMI>=30)
+ 18  obese_ovwt   Num      8          Obese/Overweight (BMI>=25)
+ 19  overweight   Num      8          Overweight (BMI 25-29.9)
+ 20  shock        Num      8          Cardiogenic shock
+ 21  sysbp        Num      8          Systolic BP
+ 22  year         Num      8          Year of cohort (1=1997, 2=1999, 3=2001)
+
+-------------------------------------------------------------------------------
+
+                        means of a few study variables
+
+                             The MEANS Procedure
+
+ Variable    Label                             N            Mean        Std Dev        Minimum         Maximum
+ -------------------------------------------------------------------------------------------------------------
+ age         Patient age (yrs)                20      63.4500000     11.7673724     48.0000000      88.0000000
+ hr          Heart rate                       20      87.5500000     25.1761688     42.0000000     154.0000000
+ sysbp       Systolic BP                      20     152.0000000     30.0963365     83.0000000     209.0000000
+ diasbp      Diastolic BP                     20      88.9000000     22.2163998     53.0000000     134.0000000
+ bmi         BMI (kg/m^2)                     20      26.4035900      4.7820262     18.5616000      39.4905000
+ chf         Congestive heart failure         20       0.3500000      0.4893605      0.0000000       1.0000000
+ obese       Obese (BMI>=30)                  20       0.1500000      0.3663475      0.0000000       1.0000000
+ overweight  Overweight (BMI 25-29.9)         20       0.4000000      0.5026247      0.0000000       1.0000000
+ obese_ovwt  Obese/Overweight (BMI>=25)       20       0.5500000      0.5104178      0.0000000       1.0000000
+ -------------------------------------------------------------------------------------------------------------
+
